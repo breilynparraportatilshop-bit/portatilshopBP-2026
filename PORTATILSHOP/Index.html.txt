@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesControl 360 — Operaciones, Ventas, Waresoft y Auditoría</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                            950: '#4c0519',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for responsive tables and panels */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @keyframes pulseAlert {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.03); opacity: 0.88; }
+        }
+        .alarm-overdue {
+            animation: pulseAlert 1.6s infinite;
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased text-slate-800 flex flex-col md:flex-row overflow-hidden bg-slate-100">
+
+    <!-- Mobile Top Header Bar -->
+    <div class="md:hidden bg-slate-950 text-white px-4 py-3 flex items-center justify-between border-b border-brand-900/50 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white font-bold shadow">
+                <i class="fa-solid fa-chart-line text-sm"></i>
+            </div>
+            <div>
+                <span class="font-bold text-sm tracking-tight block leading-none">SalesControl 360</span>
+                <span class="text-[10px] text-brand-300 font-medium">8 Módulos • Nube Compartida</span>
+            </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-900 text-slate-200 hover:bg-slate-800" aria-label="Menú">
+            <i class="fa-solid fa-bars text-base"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-950 text-slate-300 flex flex-col shrink-0 border-r border-slate-800 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out">
+        <!-- Brand Header -->
+        <div class="p-4 flex items-center justify-between border-b border-slate-800/90 bg-gradient-to-r from-brand-950 via-slate-950 to-slate-950">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-rose-700 flex items-center justify-center text-white text-lg font-bold shadow-lg shadow-brand-900/50">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white text-base tracking-tight leading-tight">SalesControl 360</h1>
+                    <p class="text-[11px] text-brand-300 font-semibold">Gestión & Waresoft</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Shared Cloud Sync Indicator -->
+        <div class="px-3 pt-3">
+            <div id="cloud-status-box" class="flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold bg-slate-900 border-slate-800 text-slate-300">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <span id="cloud-status-text" class="truncate">Sincronización Gratuita</span>
+                </div>
+                <button onclick="openCloudModal()" title="Cambiar Sala / Espacio Compartido Gratis" class="ml-2 px-2 py-1 rounded-lg bg-slate-800 hover:bg-brand-700 text-slate-200 hover:text-white transition-colors shrink-0">
+                    <i class="fa-solid fa-users-gear text-xs"></i>
+                </button>
+            </div>
+            <p id="cloud-workspace-info" class="text-[10px] text-slate-500 mt-1.5 px-1 truncate">Espacio compartido: <span class="text-slate-400 font-mono">salescontrol-global</span></p>
+        </div>
+
+        <!-- 8 Modules Navigation -->
+        <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scrollbar">
+            <p class="px-3 pt-1 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Operación Comercial</p>
+
+            <button onclick="switchTab('modulo1')" id="nav-modulo1" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cash-register text-brand-400 text-sm w-4"></i>
+                    <span>1. Registro de Ventas</span>
+                </div>
+                <span id="badge-ventas-total" class="bg-slate-800 text-slate-300 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <button onclick="switchTab('modulo7')" id="nav-modulo7" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-invoice-dollar text-rose-400 text-sm w-4"></i>
+                    <span>7. Validación Waresoft</span>
+                </div>
+                <span id="badge-waresoft-pendientes" class="bg-brand-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <button onclick="switchTab('modulo2')" id="nav-modulo2" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-rotate-left text-amber-400 text-sm w-4"></i>
+                    <span>2. Devoluciones y Alertas</span>
+                </div>
+                <span id="badge-devoluciones" class="hidden bg-amber-500 text-slate-950 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <button onclick="switchTab('modulo3')" id="nav-modulo3" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-percent text-emerald-400 text-sm w-4"></i>
+                    <span>3. Comisiones Vendedores</span>
+                </div>
+            </button>
+
+            <button onclick="switchTab('modulo4')" id="nav-modulo4" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-screwdriver-wrench text-sky-400 text-sm w-4"></i>
+                    <span>4. Soporte Técnico</span>
+                </div>
+                <span id="badge-tecnico" class="hidden bg-sky-500 text-slate-950 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <button onclick="switchTab('modulo5')" id="nav-modulo5" class="tab-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-list-check text-purple-400 text-sm w-4"></i>
+                    <span>5. Planes de Acción</span>
+                </div>
+                <span id="badge-planes-alertas" class="hidden bg-purple-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <div class="pt-3 pb-1">
+                <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Auditoría y Control</p>
+            </div>
+
+            <button onclick="switchTab('modulo6')" id="nav-modulo6" class="tab-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-trash-can text-brand-500 text-sm w-4"></i>
+                    <span>6. Ventas Eliminadas</span>
+                </div>
+                <span id="badge-eliminados" class="bg-slate-800 text-brand-300 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <button onclick="switchTab('modulo8')" id="nav-modulo8" class="tab-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:bg-slate-900 hover:text-white">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-ban text-orange-400 text-sm w-4"></i>
+                    <span>8. Devoluciones Excluidas</span>
+                </div>
+                <span id="badge-dev-excluidas" class="bg-slate-800 text-orange-300 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+        </nav>
+
+        <!-- Sidebar Bottom Controls -->
+        <div class="p-3 border-t border-slate-800 bg-slate-950 space-y-2">
+            <button onclick="openCloudModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-700 hover:bg-brand-600 transition-all shadow">
+                <i class="fa-solid fa-database"></i>
+                <span>Configurar Nube Compartida</span>
+            </button>
+            <button onclick="openResetModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-brand-300 hover:bg-slate-900 border border-slate-800 transition-all">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Restablecer Datos Demo</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs hidden md:hidden"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+        <!-- Top Header Bar -->
+        <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-xs">
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-5 rounded-full bg-brand-600"></span>
+                    <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 truncate">1. Registro de Ventas</h2>
+                </div>
+                <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5 truncate">Registro directo en pantalla. Cada venta pasa a Validación Waresoft (Módulo 7).</p>
+            </div>
+
+            <!-- Right KPIs & CSV Export -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span id="topbar-sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    <span id="topbar-sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="topbar-sync-text">Modo Respaldo Local</span>
+                </span>
+                <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                    <span class="text-[11px] text-slate-500 font-medium">Facturado Waresoft:</span>
+                    <span id="quick-total-sales" class="text-xs sm:text-sm font-extrabold text-slate-900">RD$ 0.00</span>
+                </div>
+                <div class="hidden lg:flex items-center gap-2 bg-brand-50 border border-brand-200 px-3 py-1.5 rounded-xl">
+                    <span class="text-[11px] text-brand-700 font-semibold">Comisiones:</span>
+                    <span id="quick-total-commissions" class="text-xs sm:text-sm font-extrabold text-brand-700">RD$ 0.00</span>
+                </div>
+                <button onclick="exportarVentasCSV()" class="flex items-center gap-2 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 active:scale-98 text-white rounded-xl text-xs font-bold shadow-sm transition-all">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Exportar CSV / Excel</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Workspace -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar space-y-6">
+
+            <!-- Toast Notification Banner -->
+            <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-24 opacity-0 pointer-events-none max-w-sm">
+                <div class="flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700">
+                    <div id="toast-icon" class="text-emerald-400 text-lg shrink-0"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="text-xs sm:text-sm font-medium leading-snug" id="toast-message">Operación completada.</div>
+                </div>
+            </div>
+
+            <!-- Live Sync Banner -->
+            <div id="live-sync-banner" class="bg-slate-900 text-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span id="live-sync-pulse" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="live-sync-detail" class="font-medium">Sincronización en tiempo real activa para todos los usuarios conectados.</span>
+                </div>
+                <span id="live-user-id" class="font-mono text-[11px] text-slate-400 truncate"></span>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 1: REGISTRO DE VENTAS (FORMULARIO INLINE EN PANTALLA) -->
+            <!-- ========================================================= -->
+            <section id="modulo1" class="tab-content space-y-6">
+                <!-- Policy Banner -->
+                <div class="bg-white border-l-4 border-brand-600 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div class="text-xs text-slate-600">
+                            <strong class="text-slate-900">Flujo Obligatorio Waresoft:</strong> Toda venta creada aquí aparece inicialmente como <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Pendiente Waresoft</span>. Solo al aprobarse en el <strong>Módulo 7</strong> entra en el cálculo de ventas netas y comisiones del <strong>Módulo 3</strong>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inline Sale Registration Form -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
+                            <i class="fa-solid fa-circle-plus text-brand-600"></i> Registrar Nueva Venta
+                        </h3>
+                        <span class="text-[11px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">Formulario Directo</span>
+                    </div>
+
+                    <form id="form-venta" onsubmit="guardarVenta(event)" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Vendedor *</label>
+                            <input type="text" id="venta-vendedor" required placeholder="Ej. Carlos Mendoza" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cliente *</label>
+                            <input type="text" id="venta-cliente" required placeholder="Ej. Comercial del Caribe" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Fecha de Venta *</label>
+                            <input type="date" id="venta-fecha" required class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Código de Artículo *</label>
+                            <input type="text" id="venta-codigo" required placeholder="Ej. COD-1045" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Producto Vendido *</label>
+                            <input type="text" id="venta-producto" required placeholder="Ej. Caja Registradora Digital" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cantidad *</label>
+                            <input type="number" id="venta-cantidad" min="1" step="1" value="1" required class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Monto (RD$) *</label>
+                            <input type="number" id="venta-monto" min="0.01" step="0.01" required placeholder="72500.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Canal de Venta *</label>
+                            <select id="venta-canal" required class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm bg-white">
+                                <option value="Tienda Física">Tienda Física</option>
+                                <option value="Venta Virtual">Venta Virtual</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                            <span class="text-xs text-slate-500">Todos los campos marcados con * son obligatorios.</span>
+                            <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 active:scale-98 text-white rounded-xl text-sm font-bold shadow-md shadow-brand-600/20 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar Venta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sales Table -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Historial de Ventas Registradas</h3>
+                            <span id="m1-count-badge" class="bg-slate-200 text-slate-800 text-xs px-2.5 py-0.5 rounded-full font-bold">0</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="filtro-ventas-texto" oninput="renderModulo1()" placeholder="Buscar vendedor, cliente, código..." class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+                            <select id="filtro-ventas-canal" onchange="renderModulo1()" class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="todos">Todos los canales</option>
+                                <option value="Tienda Física">Tienda Física</option>
+                                <option value="Venta Virtual">Venta Virtual</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100/80 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">ID / Fecha</th>
+                                    <th class="px-4 py-3">Cód. Art.</th>
+                                    <th class="px-4 py-3">Vendedor</th>
+                                    <th class="px-4 py-3">Cliente</th>
+                                    <th class="px-4 py-3">Producto / Cant.</th>
+                                    <th class="px-4 py-3">Canal</th>
+                                    <th class="px-4 py-3 text-right">Monto</th>
+                                    <th class="px-4 py-3 text-center">Estado / Waresoft</th>
+                                    <th class="px-4 py-3 text-center">Eliminar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-ventas" class="divide-y divide-slate-200">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 7: VALIDACIÓN WARESOFT (COMPUERTA OBLIGATORIA)    -->
+            <!-- ========================================================= -->
+            <section id="modulo7" class="tab-content hidden space-y-6">
+                <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-white/10 text-brand-200 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg">Módulo 7: Confirmación en Sistema Waresoft</h3>
+                            <p class="text-xs text-brand-100/90 mt-0.5">Ingrese el nombre del representante de facturación, fecha de facturación y comentario opcional para aprobar. Si se elimina, pasa al Módulo 6.</p>
+                        </div>
+                    </div>
+                    <span id="m7-pendientes-pill" class="bg-white text-brand-900 text-xs font-extrabold px-3.5 py-1.5 rounded-full shrink-0 self-start sm:self-center">0 Pendientes</span>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Facturas Pendientes y Aprobadas en Waresoft</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100/80 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Venta / Código</th>
+                                    <th class="px-4 py-3">Vendedor / Cliente</th>
+                                    <th class="px-4 py-3">Artículo (Cant.)</th>
+                                    <th class="px-4 py-3 text-right">Monto</th>
+                                    <th class="px-4 py-3">Estado Waresoft</th>
+                                    <th class="px-4 py-3 text-center">Aprobar en Waresoft</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-waresoft" class="divide-y divide-slate-200">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 2: DEVOLUCIONES Y ALERTAS DE SEGUIMIENTO          -->
+            <!-- ========================================================= -->
+            <section id="modulo2" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Log Return Form -->
+                    <div class="lg:col-span-1 bg-white rounded-2xl shadow-xs border border-slate-200 p-5 self-start">
+                        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">Recepcionar Devolución</h3>
+                                <p class="text-[11px] text-slate-500">Genera alerta automática al vendedor (Módulo 5).</p>
+                            </div>
+                        </div>
+
+                        <form id="form-devolucion" onsubmit="guardarDevolucion(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Seleccionar Venta *</label>
+                                <select id="dev-venta-id" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Fecha de Devolución *</label>
+                                <input type="date" id="dev-fecha" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Razón de la Devolución *</label>
+                                <textarea id="dev-razon" required rows="3" placeholder="Ej. Producto devuelto por inconformidad del cliente..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bell"></i> Registrar Devolución y Alertar
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Returns List -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Devoluciones Registradas</h3>
+                                <span id="m2-count-badge" class="bg-brand-100 text-brand-800 text-xs px-2.5 py-0.5 rounded-full font-bold">0</span>
+                            </div>
+                            <span class="text-[11px] text-slate-500">Al recuperar, pasa a <strong class="text-emerald-700">verde</strong> y suma comisión</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-100/80 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-3 py-3">Fecha / ID</th>
+                                        <th class="px-3 py-3">Cliente / Venta</th>
+                                        <th class="px-3 py-3">Vendedor</th>
+                                        <th class="px-3 py-3">Razón</th>
+                                        <th class="px-3 py-3 text-right">Monto</th>
+                                        <th class="px-3 py-3 text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-devoluciones" class="divide-y divide-slate-200">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 3: COMISIONES (FILTRO MES + TASA CONFIGURABLE)     -->
+            <!-- ========================================================= -->
+            <section id="modulo3" class="tab-content hidden space-y-6">
+                <!-- Commission Controls Bar -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-brand-400"></i> Liquidación de Comisiones por Vendedor
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                Solo incluye ventas <strong class="text-white">aprobadas en Waresoft (Módulo 7)</strong> sin devolución activa. Ventas <strong class="text-emerald-400">Recuperadas</strong> vuelven a contar. Ejemplo por defecto: RD$ 72,500 al 0.05% = RD$ 36.25.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <!-- Month Filter -->
+                            <div class="bg-slate-800/90 border border-slate-700 px-3 py-2 rounded-xl">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase">Mes del Año</label>
+                                <select id="filtro-mes-comision" onchange="renderModulo3()" class="bg-transparent text-white font-bold text-xs sm:text-sm outline-none cursor-pointer">
+                                    <option value="todos" class="bg-slate-900">Todos los Meses</option>
+                                    <option value="01" class="bg-slate-900">Enero</option>
+                                    <option value="02" class="bg-slate-900">Febrero</option>
+                                    <option value="03" class="bg-slate-900">Marzo</option>
+                                    <option value="04" class="bg-slate-900">Abril</option>
+                                    <option value="05" class="bg-slate-900">Mayo</option>
+                                    <option value="06" class="bg-slate-900">Junio</option>
+                                    <option value="07" class="bg-slate-900">Julio</option>
+                                    <option value="08" class="bg-slate-900">Agosto</option>
+                                    <option value="09" class="bg-slate-900">Septiembre</option>
+                                    <option value="10" class="bg-slate-900">Octubre</option>
+                                    <option value="11" class="bg-slate-900">Noviembre</option>
+                                    <option value="12" class="bg-slate-900">Diciembre</option>
+                                </select>
+                            </div>
+
+                            <!-- Configurable Rate Input -->
+                            <div class="bg-slate-800/90 border border-slate-700 px-3 py-2 rounded-xl">
+                                <label class="block text-[10px] font-bold text-brand-300 uppercase">Tasa Comisión (%)</label>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" id="tasa-comision-pct" step="0.01" min="0" max="100" value="0.05" oninput="renderModulo3()" class="w-20 bg-slate-950 text-emerald-400 font-extrabold text-xs sm:text-sm px-2 py-0.5 rounded border border-slate-700 outline-none">
+                                    <span class="text-xs font-bold text-slate-300">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Rate Presets -->
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+                        <span class="text-[11px] text-slate-400 font-semibold mr-1">Tasas rápidas:</span>
+                        <button onclick="setCommissionPreset(0.05)" class="px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600 text-brand-200 hover:text-white border border-brand-500/40 text-xs font-bold transition-all">0.05% (Por defecto)</button>
+                        <button onclick="setCommissionPreset(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all">1%</button>
+                        <button onclick="setCommissionPreset(3)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all">3%</button>
+                        <button onclick="setCommissionPreset(5)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all">5%</button>
+                    </div>
+                </div>
+
+                <!-- Commissions Table -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Detalle por Vendedor</h3>
+                        <span id="m3-rate-label" class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">Tasa activa: 0.05%</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100/80 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Vendedor</th>
+                                    <th class="px-4 py-3 text-center">Facturas Waresoft</th>
+                                    <th class="px-4 py-3 text-center">Dev. Activas</th>
+                                    <th class="px-4 py-3 text-center">Recuperadas</th>
+                                    <th class="px-4 py-3 text-right">Monto Comisionable</th>
+                                    <th class="px-4 py-3 text-right bg-brand-50/70 text-brand-900">Comisión a Pagar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-comisiones" class="divide-y divide-slate-200">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 4: SOPORTE TÉCNICO Y GARANTÍAS                      -->
+            <!-- ========================================================= -->
+            <section id="modulo4" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Submit Technical Issue -->
+                    <div class="lg:col-span-1 bg-white rounded-2xl shadow-xs border border-slate-200 p-5 self-start">
+                        <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">Reportar Artículo a Técnico</h3>
+                                <p class="text-[11px] text-slate-500">El personal técnico evalúa y dicta resolución.</p>
+                            </div>
+                        </div>
+
+                        <form id="form-tecnico" onsubmit="guardarTicketTecnico(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Vendedor *</label>
+                                <input type="text" id="tec-vendedor" required placeholder="Ej. Carlos Mendoza" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cliente *</label>
+                                <input type="text" id="tec-cliente" required placeholder="Ej. Farmacia Central" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Código / Producto *</label>
+                                <input type="text" id="tec-producto" required placeholder="Ej. COD-220 / Escáner Láser" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Falla o Problema Reportado *</label>
+                                <textarea id="tec-problema" required rows="3" placeholder="Describa el fallo detectado..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> Enviar a Revisión Técnica
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Technical Cases & Resolution Dictums -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Casos en Soporte Técnico y Resoluciones</h3>
+                            <span id="m4-count-badge" class="bg-slate-200 text-slate-800 text-xs px-2.5 py-0.5 rounded-full font-bold">0</span>
+                        </div>
+                        <div id="lista-tecnica" class="p-4 sm:p-5 space-y-4 max-h-[680px] overflow-y-auto custom-scrollbar">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 5: PLANES DE ACCIÓN Y SEGUIMIENTO A CLIENTES       -->
+            <!-- ========================================================= -->
+            <section id="modulo5" class="tab-content hidden space-y-6">
+                <!-- Create Action Plan Form -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Nuevo Plan de Acción / Seguimiento a Cliente</h3>
+                                <p class="text-xs text-slate-500">Define fecha límite con alarma visual y aprueba o rechaza planes de mejora.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="form-plan" onsubmit="guardarPlanAccion(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Título / Acción de Mejora *</label>
+                            <input type="text" id="plan-titulo" required placeholder="Ej. Llamada de seguimiento y demostración en sitio" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Vendedor / Responsable *</label>
+                            <input type="text" id="plan-responsable" required placeholder="Ej. Carlos Mendoza" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cliente *</label>
+                            <input type="text" id="plan-cliente" required placeholder="Ej. Cliente o Cuenta" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Fecha Límite *</label>
+                            <input type="date" id="plan-fecha-limite" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Estado de Aprobación *</label>
+                            <select id="plan-estado" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="Pendiente">Pendiente (No Aprobado aún)</option>
+                                <option value="Aprobado">Aprobado</option>
+                                <option value="Rechazado">Rechazado</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Detalle / Compromiso *</label>
+                            <input type="text" id="plan-descripcion" required placeholder="Pasos concretos para recuperar confianza o mejorar ventas..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                            <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle"></i> Registrar Plan de Acción
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Action Plans Table -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Planes de Acción y Seguimiento Pendiente</h3>
+                        <span class="text-xs text-slate-500">Alarmas automáticas por fecha límite</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100/80 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Plan / Detalle</th>
+                                    <th class="px-4 py-3">Responsable / Cliente</th>
+                                    <th class="px-4 py-3">Fecha Límite</th>
+                                    <th class="px-4 py-3 text-center">Alarma</th>
+                                    <th class="px-4 py-3 text-center">Aprobación</th>
+                                    <th class="px-4 py-3 text-center">Cambiar Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-planes" class="divide-y divide-slate-200">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 6: AUDITORÍA DE VENTAS ELIMINADAS                  -->
+            <!-- ========================================================= -->
+            <section id="modulo6" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 bg-brand-50/50 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Módulo 6: Auditoría de Ventas Eliminadas</h3>
+                            <p class="text-xs text-slate-500">Control de toda venta eliminada desde el Módulo 1 o Módulo 7 con motivo y responsable.</p>
+                        </div>
+                        <span id="m6-count-badge" class="bg-brand-600 text-white text-xs px-3 py-1 rounded-full font-bold">0</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100/80 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Fecha Anulación</th>
+                                    <th class="px-4 py-3">ID Venta / Cód. Art.</th>
+                                    <th class="px-4 py-3">Cliente / Producto</th>
+                                    <th class="px-4 py-3 text-center">Cant.</th>
+                                    <th class="px-4 py-3 text-right">Monto</th>
+                                    <th class="px-4 py-3">Eliminada Por</th>
+                                    <th class="px-4 py-3">Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-eliminados" class="divide-y divide-slate-200">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- MÓDULO 8: AUDITORÍA DE DEVOLUCIONES EXCLUIDAS              -->
+            <!-- ========================================================= -->
+            <section id="modulo8" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 bg-amber-50/50 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Módulo 8: Auditoría de Devoluciones Excluidas por Error</h3>
+                            <p class="text-xs text-slate-500">Devoluciones retiradas del Módulo 2 para devolver la venta a estado normal en el Módulo 1.</p>
+                        </div>
+                        <span id="m8-count-badge" class="bg-slate-900 text-white text-xs px-3 py-1 rounded-full font-bold">0</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100/80 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Fecha Exclusión</th>
+                                    <th class="px-4 py-3">Venta / Devolución</th>
+                                    <th class="px-4 py-3">Cliente / Vendedor</th>
+                                    <th class="px-4 py-3">Autorizado Por</th>
+                                    <th class="px-4 py-3">Concepto / Razón de Exclusión</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-dev-excluidas" class="divide-y divide-slate-200">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODALS                                                    -->
+    <!-- ========================================================= -->
+
+    <!-- Modal 1: Delete Sale (Módulo 1 / 7 -> Módulo 6) -->
+    <div id="modal-delete-sale" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Eliminar Venta <span id="del-sale-badge" class="font-mono text-brand-600"></span></h3>
+                    <p class="text-xs text-slate-500">Se registrará en el Módulo 6 de Auditoría.</p>
+                </div>
+            </div>
+            <form onsubmit="confirmDeleteSale(event)" class="space-y-4">
+                <input type="hidden" id="del-sale-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Vendedor / Persona que Elimina *</label>
+                    <input type="text" id="del-sale-user" required placeholder="Ej. Carlos Mendoza" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">¿Por qué se elimina la venta? *</label>
+                    <textarea id="del-sale-reason" required rows="3" placeholder="Ej. Venta digitada duplicada o cancelada..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-delete-sale')" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow">Confirmar Eliminación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Approve in Waresoft (Módulo 7) -->
+    <div id="modal-waresoft" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Aprobar Factura en Waresoft</h3>
+                    <p class="text-xs text-slate-500">Venta: <span id="ws-sale-label" class="font-mono font-bold text-slate-800"></span></p>
+                </div>
+            </div>
+            <form onsubmit="confirmWaresoftApproval(event)" class="space-y-4">
+                <input type="hidden" id="ws-sale-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nombre del Representante que Factura *</label>
+                    <input type="text" id="ws-rep" required placeholder="Ej. Lic. Laura Torres" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Día en que Facturó *</label>
+                    <input type="date" id="ws-fecha" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Comentario (Opcional)</label>
+                    <textarea id="ws-comentario" rows="2" placeholder="Ej. Factura fiscal emitida en Waresoft..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-waresoft')" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow">Aprobar y Facturar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Exclude Erroneous Return (Módulo 2 -> Módulo 8) -->
+    <div id="modal-exclude-return" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold">
+                    <i class="fa-solid fa-ban"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Eliminar Devolución por Error</h3>
+                    <p class="text-xs text-slate-500">La venta volverá a estado normal y quedará auditada en el Módulo 8.</p>
+                </div>
+            </div>
+            <form onsubmit="confirmExcludeReturn(event)" class="space-y-4">
+                <input type="hidden" id="excl-dev-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Quien Autoriza la Exclusión *</label>
+                    <input type="text" id="excl-dev-auth" required placeholder="Ej. Gerente de Operaciones" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Concepto / Por qué se Elimina la Devolución *</label>
+                    <textarea id="excl-dev-reason" required rows="3" placeholder="Ej. Se seleccionó una factura distinta por error..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-exclude-return')" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow">Excluir y Auditar (M8)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Create Action Plan from Return (Módulo 2 -> Módulo 5) -->
+    <div id="modal-plan-from-return" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Crear Plan de Acción desde Devolución</h3>
+                    <p class="text-xs text-slate-500">Se enviará directamente al Módulo 5.</p>
+                </div>
+            </div>
+            <form onsubmit="confirmPlanFromReturn(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase">Cliente</label>
+                        <input type="text" id="pfr-cliente" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase">Vendedor Responsable</label>
+                        <input type="text" id="pfr-vendedor" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Título del Plan de Acción *</label>
+                    <input type="text" id="pfr-titulo" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Fecha Límite *</label>
+                    <input type="date" id="pfr-limite" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Acciones / Plan de Seguimiento *</label>
+                    <textarea id="pfr-descripcion" required rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-plan-from-return')" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow">Enviar a Módulo 5</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 5: Cloud Configuration Modal (Firebase Firestore + Workspace ID) -->
+    <div id="modal-cloud-config" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Sincronización en Tiempo Real (Firebase Firestore)</h3>
+                        <p class="text-xs text-slate-500">Conecta todas las máquinas y navegadores al mismo espacio en tiempo real.</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-cloud-config')" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4 text-xs text-slate-600 space-y-1.5">
+                <p class="font-bold text-slate-800"><i class="fa-solid fa-circle-info text-brand-600 mr-1"></i> Sincronización 100% Gratuita y Automática</p>
+                <p class="text-[11px] leading-relaxed">
+                    No necesitas tarjeta, cuenta de pago ni configurar Firebase. Solo escribe el <strong>mismo ID de Espacio Compartido</strong> en cada computadora (por ejemplo, en la PC de Carlos y en la tuya) y el sistema sincronizará automáticamente vía nube compartida gratuita y respaldo local instantáneo.
+                </p>
+            </div>
+
+            <form onsubmit="saveCloudConfig(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">ID de Espacio Compartido (Equipo / Empresa) *</label>
+                    <input type="text" id="cfg-workspace-id" required placeholder="salescontrol-global" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-brand-500 outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Usa exactamente el mismo ID en todas las máquinas para ver y registrar los mismos datos.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="clearCustomCloudConfig()" class="px-3.5 py-2 border border-slate-300 text-slate-600 hover:bg-slate-100 rounded-xl text-xs font-bold">Usar Predeterminado</button>
+                    <button type="submit" class="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow">Guardar Espacio Gratis</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 6: Confirm Reset Demo Data -->
+    <div id="modal-reset-demo" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base">¿Restablecer Datos Demo?</h3>
+            <p class="text-xs text-slate-500 mt-1">Se cargarán registros de ejemplo para probar los 8 módulos.</p>
+            <div class="flex justify-center gap-3 mt-5">
+                <button onclick="closeModal('modal-reset-demo')" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button onclick="confirmResetDemo()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow">Sí, Restablecer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Logic (100% Free Automatic Sync) -->
+    <script>
+        // =========================================================
+        // 1. STATE & DEFAULT DATA (6 COLLECTIONS)
+        // =========================================================
+        const COLLECTION_KEYS = [
+            'ventas',
+            'devoluciones',
+            'servicio_tecnico',
+            'planes_accion',
+            'auditoria_eliminaciones',
+            'auditoria_devoluciones'
+        ];
+
+        const STORAGE_KEY_STATE = 'salescontrol360_8mod_state_v2';
+        const STORAGE_KEY_WORKSPACE = 'salescontrol360_workspace_id_v1';
+        const FREE_SYNC_ENDPOINT = 'https://api.restful-api.dev/objects';
+
+        const DEFAULT_DEMO_STATE = {
+            ventas: [
+                {
+                    id: 'V-2001',
+                    vendedor: 'Carlos Mendoza',
+                    cliente: 'Inversiones del Norte',
+                    fecha: '2026-11-18',
+                    codigoArt: 'ART-7250',
+                    producto: 'Sistema POS Comercial',
+                    cantidad: 1,
+                    monto: 72500.00,
+                    canal: 'Tienda Física',
+                    waresoftAprobado: true,
+                    waresoftRep: 'Laura Torres',
+                    waresoftFecha: '2026-11-19',
+                    waresoftComentario: 'Facturado y verificado en Waresoft',
+                    recuperada: false
+                },
+                {
+                    id: 'V-2002',
+                    vendedor: 'Ana Gómez',
+                    cliente: 'Distribuidora Este',
+                    fecha: '2026-11-24',
+                    codigoArt: 'ART-3109',
+                    producto: 'Impresora Térmica Red',
+                    cantidad: 2,
+                    monto: 28000.00,
+                    canal: 'Venta Virtual',
+                    waresoftAprobado: false,
+                    waresoftRep: '',
+                    waresoftFecha: '',
+                    waresoftComentario: '',
+                    recuperada: false
+                }
+            ],
+            devoluciones: [],
+            servicio_tecnico: [
+                {
+                    id: 'TEC-401',
+                    vendedor: 'Carlos Mendoza',
+                    cliente: 'Inversiones del Norte',
+                    producto: 'ART-7250 / Lector de Código',
+                    problema: 'No lee códigos QR en baja iluminación.',
+                    estado: 'En Revisión',
+                    resolucion: ''
+                }
+            ],
+            planes_accion: [
+                {
+                    id: 'PLN-501',
+                    titulo: 'Revisión de cierre mensual con clientes clave',
+                    responsable: 'Carlos Mendoza',
+                    cliente: 'Inversiones del Norte',
+                    fechaLimite: '2026-12-10',
+                    descripcion: 'Confirmar satisfacción operativa y oportunidades de expansión.',
+                    estado: 'Aprobado'
+                }
+            ],
+            auditoria_eliminaciones: [],
+            auditoria_devoluciones: []
+        };
+
+        let appState = cloneDemoData();
+        let activeTab = 'modulo1';
+        let workspaceId = localStorage.getItem(STORAGE_KEY_WORKSPACE) || 'salescontrol-global';
+        let remoteObjectId = localStorage.getItem(`salescontrol360_remote_obj_${workspaceId}`) || null;
+        let isFreeCloudActive = false;
+        let isApplyingRemoteSnapshot = false;
+        let pollIntervalId = null;
+        let broadcastChannel = null;
+        let isCloudRealtimeActive = false;
+        function cloneDemoData() {
+            return JSON.parse(JSON.stringify(DEFAULT_DEMO_STATE));
+        }
+
+        function normalizeStateShape(rawObj) {
+            const src = rawObj && typeof rawObj === 'object' ? rawObj : {};
+            const legacyTec = Array.isArray(src.reportesTecnicos) ? src.reportesTecnicos : [];
+            const elimList = Array.isArray(src.eliminados)
+                ? src.eliminados
+                : (Array.isArray(src.auditoria_eliminaciones) ? src.auditoria_eliminaciones : []);
+            const audElimList = Array.isArray(src.auditoria_eliminaciones)
+                ? src.auditoria_eliminaciones
+                : (Array.isArray(src.eliminados) ? src.eliminados : []);
+            const legacyDevExcl = Array.isArray(src.devolucionesExcluidas) ? src.devolucionesExcluidas : [];
+
+            return {
+                ventas: Array.isArray(src.ventas) ? src.ventas : [],
+                devoluciones: Array.isArray(src.devoluciones) ? src.devoluciones : [],
+                servicio_tecnico: Array.isArray(src.servicio_tecnico) ? src.servicio_tecnico : legacyTec,
+                planes_accion: Array.isArray(src.planes_accion) ? src.planes_accion : [],
+                eliminados: elimList,
+                auditoria_eliminaciones: audElimList,
+                auditoria_devoluciones: Array.isArray(src.auditoria_devoluciones) ? src.auditoria_devoluciones : legacyDevExcl
+            };
+        }
+
+        // =========================================================
+        // 2. FREE AUTOMATIC SYNC (CLOUD ROOM + BROADCAST + LOCAL)
+        // =========================================================
+        function getRemoteObjStorageKey(ws = workspaceId) {
+            return `salescontrol360_remote_obj_${ws}`;
+        }
+
+        function updateCloudBadge(status, labelText) {
+            const box = document.getElementById('cloud-status-box');
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            const wsInfo = document.getElementById('cloud-workspace-info');
+
+            const topBadge = document.getElementById('topbar-sync-badge');
+            const topDot = document.getElementById('topbar-sync-dot');
+            const topText = document.getElementById('topbar-sync-text');
+
+            if (wsInfo) {
+                wsInfo.innerHTML = `Espacio compartido: <span class="text-slate-300 font-mono">${escapeHtml(workspaceId)}</span>`;
+            }
+
+            if (status === 'realtime') {
+                if (box) {
+                    box.className = 'flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold bg-emerald-950/70 border-emerald-700/60 text-emerald-300';
+                }
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+                if (topBadge) {
+                    topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                }
+                if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+            } else if (status === 'syncing') {
+                if (box) {
+                    box.className = 'flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold bg-slate-900 border-brand-700/50 text-brand-300';
+                }
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-brand-400 animate-ping shrink-0';
+                if (topBadge) {
+                    topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-brand-50 text-brand-800 border border-brand-200';
+                }
+                if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-brand-500 animate-ping';
+            } else {
+                if (box) {
+                    box.className = 'flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold bg-slate-900 border-slate-800 text-amber-300';
+                }
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                if (topBadge) {
+                    topBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+                }
+                if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+            }
+
+            if (text) text.innerText = labelText;
+            if (topText) topText.innerText = labelText;
+        }
+
+        function setupBroadcastChannel() {
+            if (typeof BroadcastChannel === 'undefined') return;
+            if (broadcastChannel) {
+                broadcastChannel.close();
+                broadcastChannel = null;
+            }
+            broadcastChannel = new BroadcastChannel(`salescontrol360_sync_${workspaceId}`);
+            broadcastChannel.onmessage = (event) => {
+                if (!event.data || event.data.type !== 'STATE_SYNC') return;
+                isApplyingRemoteSnapshot = true;
+                appState = normalizeStateShape(event.data.state);
+                saveLocalState(false);
+                updateUI();
+                isApplyingRemoteSnapshot = false;
+            };
+        }
+
+        function saveLocalState(notifyTabs = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+                if (notifyTabs && broadcastChannel && !isApplyingRemoteSnapshot) {
+                    broadcastChannel.postMessage({
+                        type: 'STATE_SYNC',
+                        state: appState,
+                        ts: Date.now()
+                    });
+                }
+            } catch (e) {
+                console.error('Error guardando en localStorage:', e);
+            }
+        }
+
+        function loadLocalState() {
+            const raw = localStorage.getItem(STORAGE_KEY_STATE);
+            if (raw) {
+                try {
+                    appState = normalizeStateShape(JSON.parse(raw));
+                    return;
+                } catch (e) {
+                    console.warn('Error leyendo estado local, usando demo:', e);
+                }
+            }
+            appState = cloneDemoData();
+            saveLocalState(false);
+        }
+
+        function stopFreeCloudPolling() {
+            if (pollIntervalId) {
+                clearInterval(pollIntervalId);
+                pollIntervalId = null;
+            }
+        }
+
+        function buildCompactPayload() {
+            return {
+                workspaceId,
+                updatedAt: Date.now(),
+                ventas: appState.ventas,
+                devoluciones: appState.devoluciones,
+                servicio_tecnico: appState.servicio_tecnico,
+                planes_accion: appState.planes_accion,
+                auditoria_eliminaciones: appState.auditoria_eliminaciones,
+                auditoria_devoluciones: appState.auditoria_devoluciones
+            };
+        }
+
+        async function findWorkspaceRoomObject() {
+            const res = await fetch(FREE_SYNC_ENDPOINT, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const allObjs = await res.json();
+            if (!Array.isArray(allObjs)) return null;
+            const matches = allObjs.filter(obj =>
+                obj && obj.name === `SC360_ROOM_${workspaceId}` && obj.data && typeof obj.data === 'object'
+            );
+            matches.sort((a, b) => (Number(b.data.updatedAt) || 0) - (Number(a.data.updatedAt) || 0));
+            return matches[0] || null;
+        }
+
+        async function pushStateToFreeCloud() {
+            if (isApplyingRemoteSnapshot) return;
+            updateCloudBadge('syncing', 'Guardando en nube gratis...');
+
+            const payload = {
+                name: `SC360_ROOM_${workspaceId}`,
+                data: buildCompactPayload()
+            };
+
+            try {
+                let targetId = remoteObjectId;
+                if (!targetId) {
+                    const existing = await findWorkspaceRoomObject();
+                    if (existing && existing.id) {
+                        targetId = existing.id;
+                    }
+                }
+
+                if (targetId) {
+                    const putRes = await fetch(`${FREE_SYNC_ENDPOINT}/${encodeURIComponent(targetId)}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (putRes.ok) {
+                        remoteObjectId = targetId;
+                        localStorage.setItem(getRemoteObjStorageKey(), remoteObjectId);
+                        isFreeCloudActive = true;
+                        updateCloudBadge('realtime', 'Sincronizado Gratis (Nube + Local)');
+                        return;
+                    }
+                }
+
+                const postRes = await fetch(FREE_SYNC_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!postRes.ok) throw new Error(`POST HTTP ${postRes.status}`);
+                const created = await postRes.json();
+                if (created && created.id) {
+                    remoteObjectId = created.id;
+                    localStorage.setItem(getRemoteObjStorageKey(), remoteObjectId);
+                }
+                isFreeCloudActive = true;
+                updateCloudBadge('realtime', 'Sincronizado Gratis (Nube + Local)');
+            } catch (err) {
+                console.warn('Respaldo local activo (sin conexión externa):', err);
+                isFreeCloudActive = false;
+                updateCloudBadge('local', 'Modo Local + Pestañas');
+            }
+        }
+
+        async function pullStateFromFreeCloud() {
+            try {
+                let remoteObj = null;
+                if (remoteObjectId) {
+                    const res = await fetch(`${FREE_SYNC_ENDPOINT}/${encodeURIComponent(remoteObjectId)}`, { cache: 'no-store' });
+                    if (res.ok) {
+                        remoteObj = await res.json();
+                    }
+                }
+                if (!remoteObj || !remoteObj.data) {
+                    remoteObj = await findWorkspaceRoomObject();
+                    if (remoteObj && remoteObj.id) {
+                        remoteObjectId = remoteObj.id;
+                        localStorage.setItem(getRemoteObjStorageKey(), remoteObjectId);
+                    }
+                }
+
+                if (remoteObj && remoteObj.data && typeof remoteObj.data === 'object') {
+                    const remoteUpdated = Number(remoteObj.data.updatedAt) || 0;
+                    const localRaw = localStorage.getItem(STORAGE_KEY_STATE);
+                    const localParsed = localRaw ? JSON.parse(localRaw) : {};
+                    const localUpdated = Number(localParsed._lastSyncTs) || 0;
+
+                    if (remoteUpdated > localUpdated) {
+                        isApplyingRemoteSnapshot = true;
+                        appState = normalizeStateShape(remoteObj.data);
+                        try {
+                            const withTs = { ...appState, _lastSyncTs: remoteUpdated };
+                            localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(withTs));
+                        } catch (_) {}
+                        updateUI();
+                        isApplyingRemoteSnapshot = false;
+                    }
+                    isFreeCloudActive = true;
+                    updateCloudBadge('realtime', 'Sincronizado Gratis (Nube + Local)');
+                } else {
+                    await pushStateToFreeCloud();
+                }
+            } catch (err) {
+                isFreeCloudActive = false;
+                updateCloudBadge('local', 'Modo Local + Pestañas');
+            }
+        }
+
+        async function persistState(toastMsg = null, toastType = 'success') {
+            const nowTs = Date.now();
+            try {
+                localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({ ...appState, _lastSyncTs: nowTs }));
+            } catch (_) {}
+            saveLocalState(true);
+            updateUI();
+
+            await pushStateToFreeCloud();
+            if (toastMsg) showToast(toastMsg, toastType);
+        }
+
+        async function connectRealtimeCloud() {
+            stopFreeCloudPolling();
+            setupBroadcastChannel();
+            remoteObjectId = localStorage.getItem(getRemoteObjStorageKey()) || null;
+
+            updateCloudBadge('syncing', 'Conectando espacio gratis...');
+            await pullStateFromFreeCloud();
+
+            pollIntervalId = setInterval(() => {
+                pullStateFromFreeCloud();
+            }, 6000);
+        }
+
+        // =========================================================
+        // 3. HELPERS & NAVIGATION
+        // =========================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatRD(amount) {
+            const num = Number(amount) || 0;
+            return `RD$ ${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function getCommissionRateDecimal() {
+            const input = document.getElementById('tasa-comision-pct');
+            const pct = input ? parseFloat(input.value) : 0.05;
+            if (isNaN(pct) || pct < 0) return 0.0005;
+            return pct / 100;
+        }
+
+        window.toggleMobileSidebar = function() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isHidden = sidebar.classList.contains('-translate-x-full');
+            if (isHidden) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        };
+
+        window.switchTab = function(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-400');
+            });
+
+            const secEl = document.getElementById(tabId);
+            if (secEl) secEl.classList.remove('hidden');
+
+            const navEl = document.getElementById(`nav-${tabId}`);
+            if (navEl) {
+                navEl.classList.remove('text-slate-400');
+                navEl.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+            }
+
+            const meta = {
+                modulo1: ['1. Registro de Ventas', 'Registro directo en pantalla. Cada venta pasa a Validación Waresoft (Módulo 7).'],
+                modulo7: ['7. Validación Sistema Waresoft', 'Apruebe facturas con representante, fecha y comentario para liberar ventas y comisiones.'],
+                modulo2: ['2. Devoluciones y Alertas', 'Registre devoluciones, recupere ventas en verde, cree planes (M5) o excluya errores (M8).'],
+                modulo3: ['3. Comisiones por Vendedor', 'Comisiones sobre ventas aprobadas en Waresoft sin devolución activa (y recuperadas).'],
+                modulo4: ['4. Soporte Técnico y Garantías', 'Evaluación técnica de artículos y dictámenes de garantía, reemplazo o nota de crédito.'],
+                modulo5: ['5. Planes de Acción y Seguimiento', 'Planes con alarmas de fecha límite y control de aprobación (Aprobado / Pendiente / Rechazado).'],
+                modulo6: ['6. Auditoría de Ventas Eliminadas', 'Historial de ventas anuladas desde Módulo 1 o Módulo 7 con motivo y responsable.'],
+                modulo8: ['8. Auditoría de Devoluciones Excluidas', 'Devoluciones anuladas por error con concepto, autorizador y retorno a Módulo 1.']
+            };
+
+            if (meta[tabId]) {
+                document.getElementById('page-title').innerText = meta[tabId][0];
+                document.getElementById('page-subtitle').innerText = meta[tabId][1];
+            }
+
+            // Close mobile sidebar after selecting a tab
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+                toggleMobileSidebar();
+            }
+
+            updateUI();
+        };
+
+        window.closeModal = function(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        };
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.innerText = message;
+            if (type === 'warning') {
+                iconEl.className = 'text-amber-400 text-lg shrink-0';
+                iconEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else if (type === 'error') {
+                iconEl.className = 'text-rose-400 text-lg shrink-0';
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+            } else {
+                iconEl.className = 'text-emerald-400 text-lg shrink-0';
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            }, 3200);
+        }
+
+        // =========================================================
+        // 4. MÓDULO 1: SALES REGISTRATION & DELETION
+        // =========================================================
+        window.guardarVenta = async function(e) {
+            e.preventDefault();
+            const vendedor = document.getElementById('venta-vendedor').value.trim();
+            const cliente = document.getElementById('venta-cliente').value.trim();
+            const fecha = document.getElementById('venta-fecha').value;
+            const codigoArt = document.getElementById('venta-codigo').value.trim().toUpperCase();
+            const producto = document.getElementById('venta-producto').value.trim();
+            const cantidad = parseInt(document.getElementById('venta-cantidad').value, 10) || 1;
+            const monto = parseFloat(document.getElementById('venta-monto').value) || 0;
+            const canal = document.getElementById('venta-canal').value;
+
+            const newVenta = {
+                id: `V-${Date.now().toString().slice(-5)}`,
+                vendedor,
+                cliente,
+                fecha,
+                codigoArt,
+                producto,
+                cantidad,
+                monto,
+                canal,
+                waresoftAprobado: false,
+                waresoftRep: '',
+                waresoftFecha: '',
+                waresoftComentario: '',
+                recuperada: false
+            };
+
+            appState.ventas.unshift(newVenta);
+            document.getElementById('form-venta').reset();
+            document.getElementById('venta-fecha').value = new Date().toISOString().split('T')[0];
+            document.getElementById('venta-cantidad').value = '1';
+
+            await persistState(`Venta ${newVenta.id} registrada. Pendiente de Waresoft (Módulo 7).`);
+        };
+
+        window.openDeleteSaleModal = function(saleId) {
+            const venta = appState.ventas.find(v => v.id === saleId);
+            if (!venta) return;
+            document.getElementById('del-sale-id').value = saleId;
+            document.getElementById('del-sale-badge').innerText = saleId;
+            document.getElementById('del-sale-user').value = venta.vendedor || '';
+            document.getElementById('del-sale-reason').value = '';
+            document.getElementById('modal-delete-sale').classList.remove('hidden');
+        };
+
+        window.confirmDeleteSale = async function(e) {
+            e.preventDefault();
+            const saleId = document.getElementById('del-sale-id').value;
+            const userElimino = document.getElementById('del-sale-user').value.trim();
+            const motivo = document.getElementById('del-sale-reason').value.trim();
+
+            const idx = appState.ventas.findIndex(v => v.id === saleId);
+            if (idx === -1) return;
+
+            const venta = appState.ventas[idx];
+            if (!Array.isArray(appState.eliminados)) {
+                appState.eliminados = [];
+            }
+            if (!Array.isArray(appState.auditoria_eliminaciones)) {
+                appState.auditoria_eliminaciones = [];
+            }
+            const registroEliminacion = {
+                id: venta.id,
+                codigoArt: venta.codigoArt,
+                cliente: venta.cliente,
+                producto: venta.producto,
+                cantidad: venta.cantidad,
+                monto: venta.monto,
+                vendedorElimino: userElimino,
+                motivo,
+                fechaEliminacion: new Date().toISOString().replace('T', ' ').slice(0, 19)
+            };
+            appState.eliminados.unshift(registroEliminacion);
+
+            appState.ventas.splice(idx, 1);
+            // Also clean active returns tied to that deleted sale if any
+            appState.devoluciones = appState.devoluciones.filter(d => d.ventaId !== saleId);
+
+            appState.auditoria_eliminaciones.unshift({ ...registroEliminacion });
+
+            closeModal('modal-delete-sale');
+            await persistState(`Venta ${saleId} eliminada y enviada al Módulo 6 de Auditoría.`, 'warning');
+        };
+
+        function renderModulo1() {
+            const tbody = document.getElementById('tabla-ventas');
+            const queryText = (document.getElementById('filtro-ventas-texto')?.value || '').toLowerCase().trim();
+            const canalFilter = document.getElementById('filtro-ventas-canal')?.value || 'todos';
+
+            const devueltasActivasIds = appState.devoluciones.filter(d => !d.recuperada).map(d => d.ventaId);
+
+            const filtered = appState.ventas.filter(v => {
+                const matchCanal = canalFilter === 'todos' || v.canal === canalFilter;
+                const matchText = !queryText ||
+                    v.id.toLowerCase().includes(queryText) ||
+                    v.vendedor.toLowerCase().includes(queryText) ||
+                    v.cliente.toLowerCase().includes(queryText) ||
+                    v.codigoArt.toLowerCase().includes(queryText) ||
+                    v.producto.toLowerCase().includes(queryText);
+                return matchCanal && matchText;
+            });
+
+            document.getElementById('m1-count-badge').innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">No hay ventas que coincidan con el filtro.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(v => {
+                const tieneDevActiva = devueltasActivasIds.includes(v.id);
+
+                let statusHtml = v.waresoftAprobado
+                    ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-check"></i> Waresoft OK</span>`
+                    : `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-clock"></i> Pendiente Waresoft</span>`;
+
+                if (v.recuperada) {
+                    statusHtml += `<div class="mt-1"><span class="inline-flex items-center gap-1 bg-emerald-600 text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs"><i class="fa-solid fa-rotate"></i> Recuperada</span></div>`;
+                } else if (tieneDevActiva) {
+                    statusHtml += `<div class="mt-1"><span class="inline-flex items-center gap-1 bg-brand-100 text-brand-800 border border-brand-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-rotate-left"></i> Devuelta</span></div>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <td class="px-4 py-3 font-mono text-xs">
+                            <div class="font-bold text-slate-900">${escapeHtml(v.id)}</div>
+                            <div class="text-slate-400">${escapeHtml(v.fecha)}</div>
+                        </td>
+                        <td class="px-4 py-3 font-mono text-xs font-bold text-brand-700">${escapeHtml(v.codigoArt)}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(v.vendedor)}</td>
+                        <td class="px-4 py-3 text-slate-700">${escapeHtml(v.cliente)}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-slate-800">${escapeHtml(v.producto)}</div>
+                            <div class="text-xs text-slate-500">Cant: <strong class="text-slate-800">${escapeHtml(v.cantidad)}</strong></div>
+                        </td>
+                        <td class="px-4 py-3 text-xs font-medium text-slate-600">${escapeHtml(v.canal)}</td>
+                        <td class="px-4 py-3 text-right font-extrabold text-slate-900">${formatRD(v.monto)}</td>
+                        <td class="px-4 py-3 text-center">${statusHtml}</td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="openDeleteSaleModal('${v.id}')" title="Eliminar Venta" class="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 5. MÓDULO 7: WARESOFT VALIDATION
+        // =========================================================
+        window.openWaresoftModal = function(saleId) {
+            const venta = appState.ventas.find(v => v.id === saleId);
+            if (!venta) return;
+            document.getElementById('ws-sale-id').value = saleId;
+            document.getElementById('ws-sale-label').innerText = `${venta.id} • ${venta.producto} (${formatRD(venta.monto)})`;
+            document.getElementById('ws-rep').value = venta.waresoftRep || '';
+            document.getElementById('ws-fecha').value = venta.waresoftFecha || new Date().toISOString().split('T')[0];
+            document.getElementById('ws-comentario').value = venta.waresoftComentario || '';
+            document.getElementById('modal-waresoft').classList.remove('hidden');
+        };
+
+        window.confirmWaresoftApproval = async function(e) {
+            e.preventDefault();
+            const saleId = document.getElementById('ws-sale-id').value;
+            const rep = document.getElementById('ws-rep').value.trim();
+            const fecha = document.getElementById('ws-fecha').value;
+            const comentario = document.getElementById('ws-comentario').value.trim();
+
+            const venta = appState.ventas.find(v => v.id === saleId);
+            if (!venta) return;
+
+            venta.waresoftAprobado = true;
+            venta.waresoftRep = rep;
+            venta.waresoftFecha = fecha;
+            venta.waresoftComentario = comentario;
+
+            closeModal('modal-waresoft');
+            await persistState(`Venta ${saleId} aprobada en Waresoft por ${rep}.`);
+        };
+
+        function renderModulo7() {
+            const tbody = document.getElementById('tabla-waresoft');
+            const pendientesCount = appState.ventas.filter(v => !v.waresoftAprobado).length;
+            document.getElementById('m7-pendientes-pill').innerText = `${pendientesCount} Pendientes`;
+
+            if (appState.ventas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No hay ventas registradas para validar.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appState.ventas.map(v => {
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors ${v.waresoftAprobado ? 'bg-emerald-50/25' : ''}">
+                        <td class="px-4 py-3 font-mono text-xs">
+                            <div class="font-bold text-slate-900">${escapeHtml(v.id)}</div>
+                            <div class="text-brand-700 font-bold">${escapeHtml(v.codigoArt)}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-slate-900">${escapeHtml(v.vendedor)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(v.cliente)}</div>
+                        </td>
+                        <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(v.producto)} <span class="text-xs text-slate-500">(x${escapeHtml(v.cantidad)})</span></td>
+                        <td class="px-4 py-3 text-right font-extrabold text-slate-900">${formatRD(v.monto)}</td>
+                        <td class="px-4 py-3 text-xs">
+                            ${v.waresoftAprobado
+                                ? `<div class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold"><i class="fa-solid fa-circle-check"></i> Facturado en Waresoft</div>
+                                   <div class="text-slate-600 mt-1">Rep: <strong>${escapeHtml(v.waresoftRep)}</strong> • Fecha: <strong>${escapeHtml(v.waresoftFecha)}</strong></div>
+                                   ${v.waresoftComentario ? `<div class="text-slate-500 italic mt-0.5">"${escapeHtml(v.waresoftComentario)}"</div>` : ''}`
+                                : `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold"><i class="fa-solid fa-hourglass-half"></i> Pendiente Aprobación</span>`
+                            }
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="openWaresoftModal('${v.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${v.waresoftAprobado ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-brand-600 hover:bg-brand-700 text-white shadow-xs'}">
+                                <i class="fa-solid fa-file-signature mr-1"></i> ${v.waresoftAprobado ? 'Editar Validación' : 'Aprobar Waresoft'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 6. MÓDULO 2: RETURNS, RECOVERY, PLAN & EXCLUSION
+        // =========================================================
+        window.guardarDevolucion = async function(e) {
+            e.preventDefault();
+            const ventaId = document.getElementById('dev-venta-id').value;
+            const fecha = document.getElementById('dev-fecha').value;
+            const razon = document.getElementById('dev-razon').value.trim();
+
+            const venta = appState.ventas.find(v => v.id === ventaId);
+            if (!venta) {
+                showToast('Seleccione una venta válida.', 'warning');
+                return;
+            }
+
+            const newDev = {
+                id: `DEV-${Date.now().toString().slice(-4)}`,
+                ventaId,
+                fecha,
+                razon,
+                recuperada: false
+            };
+            venta.recuperada = false;
+
+            // Automatically push a follow-up alert into Module 5 Action Plans
+            const alertPlanId = `PLN-${Date.now().toString().slice(-4)}A`;
+            const limiteFollowup = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            appState.planes_accion.unshift({
+                id: alertPlanId,
+                titulo: `Seguimiento por Devolución (${venta.codigoArt})`,
+                responsable: venta.vendedor,
+                cliente: venta.cliente,
+                fechaLimite: limiteFollowup,
+                descripcion: `Alerta automática por devolución (${newDev.id}): ${razon}`,
+                estado: 'Pendiente'
+            });
+
+            appState.devoluciones.unshift(newDev);
+            document.getElementById('form-devolucion').reset();
+            document.getElementById('dev-fecha').value = new Date().toISOString().split('T')[0];
+
+            await persistState(`Devolución ${newDev.id} registrada y alerta enviada a ${venta.vendedor} en Módulo 5.`);
+        };
+
+        window.recuperarVenta = async function(devId) {
+            const dev = appState.devoluciones.find(d => d.id === devId);
+            if (!dev) return;
+
+            dev.recuperada = true;
+            const venta = appState.ventas.find(v => v.id === dev.ventaId);
+            if (venta) {
+                venta.recuperada = true;
+            }
+
+            await persistState(`Venta ${dev.ventaId} marcada como RECUPERADA (verde) y habilitada para comisión.`);
+        };
+
+        window.openExcludeReturnModal = function(devId) {
+            const dev = appState.devoluciones.find(d => d.id === devId);
+            if (!dev) return;
+            document.getElementById('excl-dev-id').value = devId;
+            document.getElementById('excl-dev-auth').value = '';
+            document.getElementById('excl-dev-reason').value = '';
+            document.getElementById('modal-exclude-return').classList.remove('hidden');
+        };
+
+        window.confirmExcludeReturn = async function(e) {
+            e.preventDefault();
+            const devId = document.getElementById('excl-dev-id').value;
+            const autorizadoPor = document.getElementById('excl-dev-auth').value.trim();
+            const motivo = document.getElementById('excl-dev-reason').value.trim();
+
+            const idx = appState.devoluciones.findIndex(d => d.id === devId);
+            if (idx === -1) return;
+
+            const dev = appState.devoluciones[idx];
+            const venta = appState.ventas.find(v => v.id === dev.ventaId);
+            if (venta) {
+                venta.recuperada = false;
+            }
+
+            appState.auditoria_devoluciones.unshift({
+                devId: dev.id,
+                ventaId: dev.ventaId,
+                cliente: venta ? venta.cliente : 'N/A',
+                vendedor: venta ? venta.vendedor : 'N/A',
+                autorizadoPor,
+                motivo,
+                fechaExclusion: new Date().toISOString().replace('T', ' ').slice(0, 19)
+            });
+
+            appState.devoluciones.splice(idx, 1);
+            closeModal('modal-exclude-return');
+            await persistState(`Devolución ${devId} excluida; la venta vuelve normal al Módulo 1 y se registró en Módulo 8.`);
+        };
+
+        window.openPlanFromReturnModal = function(devId) {
+            const dev = appState.devoluciones.find(d => d.id === devId);
+            if (!dev) return;
+            const venta = appState.ventas.find(v => v.id === dev.ventaId);
+
+            document.getElementById('pfr-cliente').value = venta ? venta.cliente : 'Cliente General';
+            document.getElementById('pfr-vendedor').value = venta ? venta.vendedor : 'Representante';
+            document.getElementById('pfr-titulo').value = `Plan de acción por devolución ${dev.id} (${venta ? venta.codigoArt : dev.ventaId})`;
+            document.getElementById('pfr-limite').value = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            document.getElementById('pfr-descripcion').value = `Acción ante devolución no recuperada ("${dev.razon}"). Contactar al cliente para cierre o alternativa.`;
+            document.getElementById('modal-plan-from-return').classList.remove('hidden');
+        };
+
+        window.confirmPlanFromReturn = async function(e) {
+            e.preventDefault();
+            const cliente = document.getElementById('pfr-cliente').value.trim();
+            const responsable = document.getElementById('pfr-vendedor').value.trim();
+            const titulo = document.getElementById('pfr-titulo').value.trim();
+            const fechaLimite = document.getElementById('pfr-limite').value;
+            const descripcion = document.getElementById('pfr-descripcion').value.trim();
+
+            const newPlan = {
+                id: `PLN-${Date.now().toString().slice(-4)}`,
+                titulo,
+                responsable,
+                cliente,
+                fechaLimite,
+                descripcion,
+                estado: 'Pendiente'
+            };
+
+            appState.planes_accion.unshift(newPlan);
+            closeModal('modal-plan-from-return');
+            await persistState(`Plan de Acción ${newPlan.id} enviado directamente al Módulo 5.`);
+        };
+
+        function renderModulo2() {
+            const selectEl = document.getElementById('dev-venta-id');
+            const activeReturnedSaleIds = appState.devoluciones.filter(d => !d.recuperada).map(d => d.ventaId);
+            const candidates = appState.ventas.filter(v => !activeReturnedSaleIds.includes(v.id));
+
+            selectEl.innerHTML = `<option value="">-- Seleccione una venta --</option>` +
+                candidates.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.id)} • ${escapeHtml(v.cliente)} (${escapeHtml(v.producto)} - ${formatRD(v.monto)})</option>`).join('');
+
+            const tbody = document.getElementById('tabla-devoluciones');
+            document.getElementById('m2-count-badge').innerText = appState.devoluciones.length;
+
+            if (appState.devoluciones.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No hay devoluciones registradas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appState.devoluciones.map(d => {
+                const venta = appState.ventas.find(v => v.id === d.ventaId);
+                const rowStyle = d.recuperada ? 'bg-emerald-50/70' : 'hover:bg-slate-50/90';
+
+                return `
+                    <tr class="${rowStyle} transition-colors">
+                        <td class="px-3 py-3 font-mono text-xs">
+                            <div class="font-bold text-slate-900">${escapeHtml(d.id)}</div>
+                            <div class="text-slate-400">${escapeHtml(d.fecha)}</div>
+                        </td>
+                        <td class="px-3 py-3">
+                            <div class="font-bold text-slate-900">${escapeHtml(venta ? venta.cliente : 'Venta no hallada')}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(d.ventaId)} • ${escapeHtml(venta ? venta.producto : '')}</div>
+                        </td>
+                        <td class="px-3 py-3 font-semibold text-slate-800 text-xs">${escapeHtml(venta ? venta.vendedor : '-')}</td>
+                        <td class="px-3 py-3 text-xs text-slate-700 max-w-xs">${escapeHtml(d.razon)}</td>
+                        <td class="px-3 py-3 text-right font-extrabold text-slate-900 text-xs">${formatRD(venta ? venta.monto : 0)}</td>
+                        <td class="px-3 py-3 text-center">
+                            <div class="flex flex-wrap items-center justify-center gap-1.5">
+                                ${!d.recuperada ? `
+                                    <button onclick="recuperarVenta('${d.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-xs transition-all">
+                                        <i class="fa-solid fa-check mr-1"></i>Recuperar Venta
+                                    </button>
+                                ` : `
+                                    <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-extrabold">
+                                        <i class="fa-solid fa-circle-check mr-1"></i>Recuperada
+                                    </span>
+                                `}
+                                <button onclick="openPlanFromReturnModal('${d.id}')" class="px-2.5 py-1 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 rounded-lg text-[11px] font-bold transition-all">
+                                    <i class="fa-solid fa-bullseye mr-1"></i>Crear Plan de Acción
+                                </button>
+                                <button onclick="openExcludeReturnModal('${d.id}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-[11px] font-bold transition-all">
+                                    <i class="fa-solid fa-ban mr-1"></i>Eliminar Devolución
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 7. MÓDULO 3: COMMISSIONS
+        // =========================================================
+        window.setCommissionPreset = function(pct) {
+            const input = document.getElementById('tasa-comision-pct');
+            if (input) {
+                input.value = pct;
+                renderModulo3();
+                updateTopMetrics();
+            }
+        };
+
+        function renderModulo3() {
+            const rateDecimal = getCommissionRateDecimal();
+            const pctDisplay = (rateDecimal * 100).toFixed(2).replace(/\.00$/, '');
+            document.getElementById('m3-rate-label').innerText = `Tasa activa: ${pctDisplay}%`;
+
+            const monthFilter = document.getElementById('filtro-mes-comision')?.value || 'todos';
+            const activeReturnedSaleIds = appState.devoluciones.filter(d => !d.recuperada).map(d => d.ventaId);
+
+            // Only Waresoft-approved sales count
+            let eligibleSales = appState.ventas.filter(v => v.waresoftAprobado);
+            if (monthFilter !== 'todos') {
+                eligibleSales = eligibleSales.filter(v => typeof v.fecha === 'string' && v.fecha.split('-')[1] === monthFilter);
+            }
+
+            const summaryByVendor = {};
+            eligibleSales.forEach(v => {
+                if (!summaryByVendor[v.vendedor]) {
+                    summaryByVendor[v.vendedor] = {
+                        vendedor: v.vendedor,
+                        facturasAprobadas: 0,
+                        devActivas: 0,
+                        recuperadas: 0,
+                        montoComisionable: 0
+                    };
+                }
+                const entry = summaryByVendor[v.vendedor];
+                entry.facturasAprobadas += 1;
+
+                const isActivelyReturned = activeReturnedSaleIds.includes(v.id) && !v.recuperada;
+                if (isActivelyReturned) {
+                    entry.devActivas += 1;
+                } else {
+                    if (v.recuperada) entry.recuperadas += 1;
+                    entry.montoComisionable += Number(v.monto) || 0;
+                }
+            });
+
+            const tbody = document.getElementById('tabla-comisiones');
+            const vendors = Object.values(summaryByVendor);
+
+            if (vendors.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No hay ventas aprobadas en Waresoft para este período.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = vendors.map(item => {
+                const commission = item.montoComisionable * rateDecimal;
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <td class="px-4 py-3 font-bold text-slate-900">${escapeHtml(item.vendedor)}</td>
+                        <td class="px-4 py-3 text-center font-semibold text-emerald-700">${item.facturasAprobadas}</td>
+                        <td class="px-4 py-3 text-center font-semibold ${item.devActivas > 0 ? 'text-brand-600' : 'text-slate-400'}">${item.devActivas}</td>
+                        <td class="px-4 py-3 text-center font-semibold ${item.recuperadas > 0 ? 'text-emerald-600' : 'text-slate-400'}">${item.recuperadas}</td>
+                        <td class="px-4 py-3 text-right font-extrabold text-slate-900">${formatRD(item.montoComisionable)}</td>
+                        <td class="px-4 py-3 text-right font-extrabold text-brand-700 bg-brand-50/50 text-base">${formatRD(commission)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 8. MÓDULO 4: TECHNICAL SERVICE & WARRANTIES
+        // =========================================================
+        window.guardarTicketTecnico = async function(e) {
+            e.preventDefault();
+            const vendedor = document.getElementById('tec-vendedor').value.trim();
+            const cliente = document.getElementById('tec-cliente').value.trim();
+            const producto = document.getElementById('tec-producto').value.trim();
+            const problema = document.getElementById('tec-problema').value.trim();
+
+            const newTicket = {
+                id: `TEC-${Date.now().toString().slice(-4)}`,
+                vendedor,
+                cliente,
+                producto,
+                problema,
+                estado: 'En Revisión',
+                resolucion: ''
+            };
+
+            appState.servicio_tecnico.unshift(newTicket);
+            document.getElementById('form-tecnico').reset();
+            await persistState(`Caso técnico ${newTicket.id} enviado a revisión.`);
+        };
+
+        window.dictaminarTecnico = async function(ticketId, resolucionText) {
+            const ticket = appState.servicio_tecnico.find(t => t.id === ticketId);
+            if (!ticket) return;
+            ticket.estado = 'Resuelto';
+            ticket.resolucion = resolucionText;
+            await persistState(`Caso ${ticketId} resuelto: ${resolucionText}`);
+        };
+
+        function renderModulo4() {
+            const container = document.getElementById('lista-tecnica');
+            const list = appState.servicio_tecnico || [];
+            const openCount = list.filter(t => t.estado === 'En Revisión').length;
+            document.getElementById('m4-count-badge').innerText = list.length;
+
+            const badgeTec = document.getElementById('badge-tecnico');
+            if (badgeTec) {
+                badgeTec.innerText = openCount;
+                badgeTec.classList.toggle('hidden', openCount === 0);
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-slate-400">No hay casos registrados en soporte técnico.</div>`;
+                return;
+            }
+
+            const resolutionOptions = [
+                'Cambio por mismo precio',
+                'Reemplazo mayor precio',
+                'Reemplazo menor precio',
+                'Producto fuera de garantía',
+                'Generar nota de crédito',
+                'Aprobar garantía / reparación',
+                'Devolución de producto'
+            ];
+
+            container.innerHTML = list.map(t => {
+                const isResolved = t.estado === 'Resuelto';
+                return `
+                    <div class="p-4 rounded-xl border ${isResolved ? 'bg-slate-50/80 border-slate-200' : 'bg-white border-brand-200 shadow-2xs'} space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">${escapeHtml(t.id)}</span>
+                                    <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(t.producto)}</h4>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">Cliente: <strong class="text-slate-700">${escapeHtml(t.cliente)}</strong> • Vendedor: <strong class="text-slate-700">${escapeHtml(t.vendedor)}</strong></p>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isResolved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${escapeHtml(t.estado)}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-700 bg-slate-100/80 p-2.5 rounded-lg">${escapeHtml(t.problema)}</p>
+                        ${isResolved && t.resolucion ? `
+                            <div class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
+                                <i class="fa-solid fa-gavel mr-1"></i> Dictamen Técnico: ${escapeHtml(t.resolucion)}
+                            </div>
+                        ` : `
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                ${resolutionOptions.map(opt => `
+                                    <button type="button" onclick="dictaminarTecnico('${t.id}', '${opt.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-600 text-slate-700 hover:text-white text-[11px] font-bold transition-colors">
+                                        ${escapeHtml(opt)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 9. MÓDULO 5: ACTION PLANS & ALARMS
+        // =========================================================
+        window.guardarPlanAccion = async function(e) {
+            e.preventDefault();
+            const titulo = document.getElementById('plan-titulo').value.trim();
+            const responsable = document.getElementById('plan-responsable').value.trim();
+            const cliente = document.getElementById('plan-cliente').value.trim();
+            const fechaLimite = document.getElementById('plan-fecha-limite').value;
+            const estado = document.getElementById('plan-estado').value;
+            const descripcion = document.getElementById('plan-descripcion').value.trim();
+
+            const newPlan = {
+                id: `PLN-${Date.now().toString().slice(-4)}`,
+                titulo,
+                responsable,
+                cliente,
+                fechaLimite,
+                descripcion,
+                estado
+            };
+
+            appState.planes_accion.unshift(newPlan);
+            document.getElementById('form-plan').reset();
+            await persistState(`Plan de acción ${newPlan.id} creado.`);
+        };
+
+        window.setPlanStatus = async function(planId, newStatus) {
+            const plan = appState.planes_accion.find(p => p.id === planId);
+            if (!plan) return;
+            plan.estado = newStatus;
+            await persistState(`Plan ${planId} actualizado a "${newStatus}".`);
+        };
+
+        function renderModulo5() {
+            const tbody = document.getElementById('tabla-planes');
+            const plans = appState.planes_accion || [];
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            let urgentAlerts = 0;
+            plans.forEach(p => {
+                if (p.estado !== 'Aprobado' && p.fechaLimite && p.fechaLimite <= todayStr) {
+                    urgentAlerts += 1;
+                }
+            });
+
+            const badgePlans = document.getElementById('badge-planes-alertas');
+            if (badgePlans) {
+                badgePlans.innerText = urgentAlerts;
+                badgePlans.classList.toggle('hidden', urgentAlerts === 0);
+            }
+
+            if (plans.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No hay planes de acción registrados.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = plans.map(p => {
+                let alarmBadge = '';
+                if (p.estado === 'Aprobado') {
+                    alarmBadge = `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-check"></i> Completado</span>`;
+                } else if (p.fechaLimite && p.fechaLimite < todayStr) {
+                    alarmBadge = `<span class="alarm-overdue inline-flex items-center gap-1 bg-brand-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shadow-xs"><i class="fa-solid fa-bell"></i> VENCIDO</span>`;
+                } else if (p.fechaLimite === todayStr) {
+                    alarmBadge = `<span class="alarm-overdue inline-flex items-center gap-1 bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"><i class="fa-solid fa-clock"></i> VENCE HOY</span>`;
+                } else {
+                    alarmBadge = `<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">En Fecha</span>`;
+                }
+
+                const approvalClass = p.estado === 'Aprobado'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : p.estado === 'Rechazado'
+                        ? 'bg-brand-100 text-brand-800 border-brand-200'
+                        : 'bg-amber-100 text-amber-800 border-amber-200';
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors">
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-slate-900">${escapeHtml(p.titulo)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.descripcion)}</div>
+                        </td>
+                        <td class="px-4 py-3 text-xs">
+                            <div class="font-bold text-slate-800">${escapeHtml(p.responsable)}</div>
+                            <div class="text-slate-500">Cliente: ${escapeHtml(p.cliente)}</div>
+                        </td>
+                        <td class="px-4 py-3 font-mono text-xs font-bold text-slate-800">${escapeHtml(p.fechaLimite || '-')}</td>
+                        <td class="px-4 py-3 text-center">${alarmBadge}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${approvalClass}">${escapeHtml(p.estado)}</span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="setPlanStatus('${p.id}', 'Aprobado')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[11px] font-bold transition-colors">Aprobar</button>
+                                <button onclick="setPlanStatus('${p.id}', 'Pendiente')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-slate-950 text-[11px] font-bold transition-colors">Pendiente</button>
+                                <button onclick="setPlanStatus('${p.id}', 'Rechazado')" class="px-2 py-1 rounded-lg bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white text-[11px] font-bold transition-colors">Rechazar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 10. MÓDULO 6 & MÓDULO 8: AUDITS
+        // =========================================================
+        function renderModulo6() {
+            const tbody = document.getElementById('tabla-eliminados');
+            const list = appState.auditoria_eliminaciones || [];
+            document.getElementById('m6-count-badge').innerText = list.length;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No hay ventas eliminadas registradas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(e => `
+                <tr class="hover:bg-slate-50/90 transition-colors">
+                    <td class="px-4 py-3 font-mono text-xs text-slate-500">${escapeHtml(e.fechaEliminacion)}</td>
+                    <td class="px-4 py-3 font-mono text-xs">
+                        <div class="font-bold text-slate-900">${escapeHtml(e.id)}</div>
+                        <div class="text-brand-700 font-bold">${escapeHtml(e.codigoArt)}</div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="font-bold text-slate-900">${escapeHtml(e.cliente)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(e.producto)}</div>
+                    </td>
+                    <td class="px-4 py-3 text-center font-bold text-slate-800">${escapeHtml(e.cantidad)}</td>
+                    <td class="px-4 py-3 text-right font-extrabold text-brand-700">${formatRD(e.monto)}</td>
+                    <td class="px-4 py-3 font-bold text-slate-900 text-xs">${escapeHtml(e.vendedorElimino)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-700">${escapeHtml(e.motivo)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderModulo8() {
+            const tbody = document.getElementById('tabla-dev-excluidas');
+            const list = appState.auditoria_devoluciones || [];
+            document.getElementById('m8-count-badge').innerText = list.length;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">No hay devoluciones excluidas por error.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(ex => `
+                <tr class="hover:bg-slate-50/90 transition-colors">
+                    <td class="px-4 py-3 font-mono text-xs text-slate-500">${escapeHtml(ex.fechaExclusion)}</td>
+                    <td class="px-4 py-3 font-mono text-xs">
+                        <div class="font-bold text-slate-900">${escapeHtml(ex.ventaId)}</div>
+                        <div class="text-slate-500">${escapeHtml(ex.devId)}</div>
+                    </td>
+                    <td class="px-4 py-3 text-xs">
+                        <div class="font-bold text-slate-900">${escapeHtml(ex.cliente)}</div>
+                        <div class="text-slate-500">Vendedor: ${escapeHtml(ex.vendedor)}</div>
+                    </td>
+                    <td class="px-4 py-3 font-bold text-slate-900 text-xs">${escapeHtml(ex.autorizadoPor)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-700">${escapeHtml(ex.motivo)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================
+        // 11. TOP KPIs, BADGES, EXPORT & CONFIG MODALS
+        // =========================================================
+        function updateTopMetrics() {
+            const rateDecimal = getCommissionRateDecimal();
+            const activeReturnedSaleIds = appState.devoluciones.filter(d => !d.recuperada).map(d => d.ventaId);
+
+            let totalWaresoftNeto = 0;
+            appState.ventas.forEach(v => {
+                if (!v.waresoftAprobado) return;
+                const isActivelyReturned = activeReturnedSaleIds.includes(v.id) && !v.recuperada;
+                if (!isActivelyReturned) {
+                    totalWaresoftNeto += Number(v.monto) || 0;
+                }
+            });
+
+            const totalComisiones = totalWaresoftNeto * rateDecimal;
+            document.getElementById('quick-total-sales').innerText = formatRD(totalWaresoftNeto);
+            document.getElementById('quick-total-commissions').innerText = formatRD(totalComisiones);
+        }
+
+        function updateBadges() {
+            const totalVentas = appState.ventas.length;
+            const pendientesWs = appState.ventas.filter(v => !v.waresoftAprobado).length;
+            const activeReturns = appState.devoluciones.filter(d => !d.recuperada).length;
+
+            document.getElementById('badge-ventas-total').innerText = totalVentas;
+            document.getElementById('badge-waresoft-pendientes').innerText = pendientesWs;
+
+            const devBadge = document.getElementById('badge-devoluciones');
+            devBadge.innerText = activeReturns;
+            devBadge.classList.toggle('hidden', activeReturns === 0);
+
+            document.getElementById('badge-eliminados').innerText = (appState.auditoria_eliminaciones || []).length;
+            document.getElementById('badge-dev-excluidas').innerText = (appState.auditoria_devoluciones || []).length;
+        }
+
+        function updateUI() {
+            renderModulo1();
+            renderModulo7();
+            renderModulo2();
+            renderModulo3();
+            renderModulo4();
+            renderModulo5();
+            renderModulo6();
+            renderModulo8();
+            updateTopMetrics();
+            updateBadges();
+        }
+
+        window.exportarVentasCSV = function() {
+            if (appState.ventas.length === 0) {
+                showToast('No hay ventas para exportar.', 'warning');
+                return;
+            }
+
+            const rateDecimal = getCommissionRateDecimal();
+            const activeReturnedSaleIds = appState.devoluciones.filter(d => !d.recuperada).map(d => d.ventaId);
+
+            const headers = [
+                'ID Venta', 'Fecha', 'Codigo Articulo', 'Vendedor', 'Cliente',
+                'Producto', 'Cantidad', 'Monto (RD$)', 'Canal',
+                'Aprobado Waresoft', 'Representante Waresoft', 'Fecha Waresoft',
+                'Estado Recuperada', 'Comision Generada (RD$)'
+            ];
+
+            const rows = appState.ventas.map(v => {
+                const isActivelyReturned = activeReturnedSaleIds.includes(v.id) && !v.recuperada;
+                const comm = (v.waresoftAprobado && !isActivelyReturned) ? ((Number(v.monto) || 0) * rateDecimal).toFixed(2) : '0.00';
+                return [
+                    v.id, v.fecha, v.codigoArt, v.vendedor, v.cliente,
+                    v.producto, v.cantidad, (Number(v.monto) || 0).toFixed(2), v.canal,
+                    v.waresoftAprobado ? 'SI' : 'NO', v.waresoftRep || '', v.waresoftFecha || '',
+                    v.recuperada ? 'SI' : 'NO', comm
+                ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Ventas_SalesControl360_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Archivo CSV/Excel exportado correctamente.');
+        };
+
+        window.openCloudModal = function() {
+            document.getElementById('cfg-workspace-id').value = workspaceId;
+            document.getElementById('modal-cloud-config').classList.remove('hidden');
+        };
+
+        window.saveCloudConfig = async function(e) {
+            e.preventDefault();
+            const newWs = document.getElementById('cfg-workspace-id').value.trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'salescontrol-global';
+
+            workspaceId = newWs;
+            localStorage.setItem(STORAGE_KEY_WORKSPACE, workspaceId);
+
+            closeModal('modal-cloud-config');
+            await connectRealtimeCloud();
+            showToast(`Espacio compartido "${workspaceId}" activado gratis.`);
+        };
+
+        window.clearCustomCloudConfig = async function() {
+            workspaceId = 'salescontrol-global';
+            localStorage.setItem(STORAGE_KEY_WORKSPACE, workspaceId);
+            closeModal('modal-cloud-config');
+            await connectRealtimeCloud();
+            showToast('Espacio restablecido a salescontrol-global.');
+        };
+
+        window.openResetModal = function() {
+            document.getElementById('modal-reset-demo').classList.remove('hidden');
+        };
+
+        window.confirmResetDemo = async function() {
+            appState = cloneDemoData();
+            closeModal('modal-reset-demo');
+            await persistState('Datos de demostración restablecidos.');
+        };
+
+        // =========================================================
+        // 12. BOOTSTRAP ON LOAD
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            const today = new Date().toISOString().split('T')[0];
+            if (document.getElementById('venta-fecha')) document.getElementById('venta-fecha').value = today;
+            if (document.getElementById('dev-fecha')) document.getElementById('dev-fecha').value = today;
+
+            loadLocalState();
+            switchTab('modulo1');
+            updateUI();
+            await connectRealtimeCloud();
+        });
+    </script>
+</body>
+</html>
